@@ -1,5 +1,7 @@
 # Catriona the Walker
 
+**Open the app:** <https://aoc238.github.io/Walker/>
+
 A walking app for your phone. Your steps carry you along three real trails:
 
 | Trail | Where | Distance |
@@ -12,15 +14,15 @@ It has a map you can drag and pinch, a walk clock, photo stops, facts, passport 
 
 ## Run it
 
-There is nothing to install or build. Serve the folder with any web server:
+There is nothing to install or build. The website is the `docs` folder. Serve it with any web server:
 
 ```sh
-python3 -m http.server 8000
+python3 -m http.server 8000 -d docs
 ```
 
 Then open <http://localhost:8000>.
 
-It works on any static host, including GitHub Pages. It needs `https` for the step counter, offline use and the home screen app. `localhost` also works for testing.
+It works on any static host, including GitHub Pages (set to the `main` branch and the `/docs` folder). It needs `https` for the step counter, offline use and the home screen app. `localhost` also works for testing.
 
 ## How steps are counted
 
@@ -30,6 +32,8 @@ It works on any static host, including GitHub Pages. It needs `https` for the st
 Distance is steps × 75 cm.
 
 ## Files
+
+All of these are inside `docs`.
 
 | File | What it holds |
 |---|---|
