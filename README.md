@@ -52,3 +52,7 @@ Walks are stored in the browser on the device that recorded them. Nothing is sen
 ## Credits
 
 See [CREDITS.md](CREDITS.md) for map data and photographers. The photos and trail data keep their own licences.
+
+## Postcards
+
+Each postcard has its own page and picture in `docs/cards`, so a WhatsApp link can show the postcard as its preview. After changing a stop or the postcard design, run `python3 tools/make_cards.py FOLDER_WITH_FIGTREE_WOFF2` to make them again.

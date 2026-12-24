@@ -149,24 +149,29 @@ async function postcard(s){
   const two=await together();if(two){const h=262,w=h*two.width/two.height;x.drawImage(two,1170-w,670-h,w,h)} // the two of them, sketched into the corner of the picture
   x.fillStyle='#17265e';x.font='800 40px '+F;x.fillText(NAME+' the Walker',190,744);x.font='500 28px '+F;x.fillStyle='#4a4f6e';x.fillText((s.km<.1?'At the start of ':km(s.km)+' along ')+(M.name.startsWith('The ')?'the '+M.name.slice(4):'the '+M.name),190,786);
   x.font='400 19px '+F;x.fillStyle='#6a6f8a';x.fillText('Photo: '+s.by+', '+s.lic+', via Wikimedia Commons',190,824);
-  if(SPR[1].naturalWidth)x.drawImage(SPR[1],62,688,110,154);
+  await SPR[1].decode().catch(()=>{});if(SPR[1].naturalWidth)x.drawImage(SPR[1],62,688,110,154);
   return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('blank')),'image/jpeg',.9));
 }
+const slug=s=>S.cur+'-'+s.t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase();
 async function sendCard(s){
   const el=$('pop'),shell=b=>{el.innerHTML='<button id="px" class="x" aria-label="Close">×</button><div class="tx"><h2 id="pt1">Your postcard</h2>'+b+'</div>';$('px').onclick=()=>{el.hidden=true}};
-  shell('<p id="pcs">Making it now.</p>');
+  shell('<p id="cardNote">Making it now.</p>');
   try{
-    const b=await postcard(s),name='postcard-'+s.t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()+'.jpg';
+    const b=await postcard(s),name='postcard-'+slug(s).slice(2)+'.jpg';
     if(cardURL)URL.revokeObjectURL(cardURL);cardURL=URL.createObjectURL(b);
     const pic='<img class="pc" src="'+cardURL+'" alt="Postcard from '+esc(s.t)+'">';
-    if(IN_CLAUDE){shell(pic+'<p id="pcs">Save it, then send it to someone who’d like one.</p>'+(dl?'<button id="ps" class="go">Save postcard</button>':''));if(dl)$('ps').onclick=async()=>{try{await dl.save({filename:name,data:b});$('pcs').textContent='Saved.'}catch{$('pcs').textContent='It wasn’t saved. You can also press and hold the picture.'}};return}
-    /* the file is ready before the tap, because phones only open the share sheet straight from one */
-    const file=new File([b],name,{type:'image/jpeg'}),pack={files:[file]};let can=false;try{can=!!navigator.share&&!!navigator.canShare?.(pack)}catch{}
-    const byHand=t=>{shell(pic+'<p id="pcs">'+t+'</p><a class="btn go" id="pd" download="'+name+'" href="'+cardURL+'">Save picture</a><a class="btn" target="_blank" rel="noopener" href="https://wa.me/">Open WhatsApp</a>')};
-    if(!can){byHand('Save the picture, then add it to a WhatsApp chat. On a phone you can also press and hold it.');return}
-    shell(pic+'<p id="pcs">Tap the button and choose WhatsApp. You can save it to your photos from there too.</p><button id="ps" class="go">Share on WhatsApp</button>');
-    $('ps').onclick=()=>{navigator.share(pack).then(()=>{$('pcs').textContent='Your postcard is on its way.'}).catch(e=>{if(e?.name!=='AbortError')byHand('Sharing didn’t open on this phone. Press and hold the picture to save or share it, or use these buttons.')})};
-  }catch{$('pcs').textContent='The postcard couldn’t be made. Check your connection and try again.'}
+    if(IN_CLAUDE){shell(pic+'<p id="cardNote">Save it, then send it to someone who’d like one.</p>'+(dl?'<button id="cardSend" class="go">Save postcard</button>':''));if(dl)$('cardSend').onclick=async()=>{try{await dl.save({filename:name,data:b});$('cardNote').textContent='Saved.'}catch{$('cardNote').textContent='It wasn’t saved. You can also press and hold the picture.'}};return}
+    /* WhatsApp only accepts text from a web page, so the message links to this postcard's own page in cards/, which WhatsApp previews as the picture.
+       Phones open the app directly. Computers go through wa.me, which offers the app or WhatsApp Web. */
+    const phone=/iPhone|iPad|Android/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1),
+      q=encodeURIComponent('Greetings from '+s.t+'! '+new URL('cards/'+slug(s)+'.html',location.href).href),web='https://wa.me/?text='+q;
+    const pack={files:[new File([b],name,{type:'image/jpeg'})]};let can=false;try{can=!!navigator.share&&!!navigator.canShare?.(pack)}catch{}
+    const save='download="'+name+'" href="'+cardURL+'"';
+    shell(pic+'<a class="btn go" id="cardSend" '+(phone?'href="whatsapp://send?text='+q+'"':'target="_blank" rel="noopener" href="'+web+'"')+'>Share on WhatsApp</a>'+(phone&&can?'<button id="cardSave">Save photo</button>':'<a class="btn" id="cardSave" '+save+'>Save photo</a>')
+      +'<p id="cardNote">WhatsApp opens with a link to your postcard. Choose who gets it and press send.'+(phone?' <a target="_blank" rel="noopener" href="'+web+'">Didn’t open? Try this link.</a>':'')+'</p>');
+    /* on a phone the share menu is the only way a web page can put a picture in the photo library */
+    if(phone&&can)$('cardSave').onclick=()=>{$('cardNote').textContent='Choose Save Image to keep it in your photos.';navigator.share(pack).catch(e=>{if(e?.name!=='AbortError')$('cardNote').innerHTML='Press and hold the picture to save it, or <a '+save+'>download it here</a>.'})};
+  }catch{$('cardNote').textContent='The postcard couldn’t be made. Check your connection and try again.'}
 }
 /* ---------- walking ---------- */
 const hasFrom=()=>typeof S.active?.from==='number';
