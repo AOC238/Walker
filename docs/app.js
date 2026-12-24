@@ -5,10 +5,10 @@ document.querySelectorAll(IN_CLAUDE?'[data-web]':'[data-claude]').forEach(e=>e.r
 if(!IN_CLAUDE&&'serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 if(!IN_CLAUDE)navigator.storage?.persist?.().catch(()=>{});
 /* A home screen app can stay open for days on old code, so look for a newer version whenever it comes to the front. Change VERSION here and in version.json and index.html together. */
-const VERSION=4;
+const VERSION=5;
 async function newer(){
   if(IN_CLAUDE||document.hidden)return;
-  try{const v=(await(await fetch('version.json',{cache:'no-store'})).json()).v;if(v>VERSION&&sessionStorage.getItem('got')!==String(v)&&!S.active&&$('pop').hidden){sessionStorage.setItem('got',v);location.reload()}}catch{}
+  try{const v=(await(await fetch('version.json',{cache:'no-store'})).json()).v;if(v>VERSION&&sessionStorage.getItem('got')!==String(v)&&!S.active&&$('pop').hidden&&$('see').hidden){sessionStorage.setItem('got',v);location.reload()}}catch{}
 }
 document.addEventListener('visibilitychange',newer);
 const WALKS=[{"id":"f","name":"The Way of St Francis","where":"Italy","line":"Florence to Rome, through the hills of Tuscany and Umbria","hero":"photos/24.webp","x":543,"y":372,"w":2048,"h":2816,"u":0.11181,"end":"St Peter’s Square","big":["Florence","Assisi","St Peter's Square","La Verna","Gubbio","Spoleto","Rieti","Sansepolcro"],"first":"Your first one starts at the Basilica of Santa Croce in Florence.","stages":[["Florence","Pontassieve",18.778,231],["Pontassieve","Consuma",17.676,312],["Consuma","Stia",17.533,322],["Stia","Camaldoli",16.768,325],["Camaldoli","Badia Prataglia",8.085,184],["Badia Prataglia","La Verna",17.683,371],["La Verna","Pieve Santo Stefano",14.735,208],["Pieve Santo Stefano","Sansepolcro",35.487,671],["Sansepolcro","Citerna",12.124,117],["Citerna","Città di Castello",20.013,329],["Città di Castello","Pietralunga",29.5,450],["Pietralunga","Gubbio",26.297,388],["Gubbio","Valfabbrica",37.963,626],["Valfabbrica","Assisi",13.479,250],["Assisi","Foligno",19.443,236],["Foligno","Trevi",12.471,153],["Trevi","Poreta",12.149,202],["Poreta","Spoleto",15.681,228],["Spoleto","Ceselli",16.24,359],["Ceselli","Arrone",14.58,208],["Arrone","Piediluco",12.994,179],["Piediluco","Poggio Bustone",21.987,341],["Poggio Bustone","Rieti",17.821,292],["Rieti","Poggio San Lorenzo",21.675,297],["Poggio San Lorenzo","Ponticelli",20.447,340],["Ponticelli","Monterotondo",29.501,387],["Monterotondo","Monte Sacro",17.972,143],["Monte Sacro","St Peter's Square",15.363,184]],"up":[217,1164,429,869,497,1167,280,1470,202,699,870,659,1045,568,313,298,590,631,743,420,415,1162,448,470,535,454,227,133]},{"id":"w","name":"West Highland Way","where":"Scotland","line":"Milngavie to Fort William, past Loch Lomond and Glen Coe","hero":"photos/buach3.webp","end":"Fort William","big":["Milngavie","Fort William","Rowardennan","Tyndrum","Kingshouse","Kinlochleven"],"first":"Your first one starts at the obelisk in Milngavie.","x":494,"y":312,"w":2048,"h":2048,"u":0.0846,"stages":[["Milngavie","Drymen",19.303,201],["Drymen","Rowardennan",23.628,392],["Rowardennan","Inverarnan",22.11,326],["Inverarnan","Tyndrum",19.402,326],["Tyndrum","Inveroran",14.273,162],["Inveroran","Kingshouse",15.596,112],["Kingshouse","Kinlochleven",14.356,240],["Kinlochleven","Fort William",24.654,334]],"up":[144,415,322,391,254,292,334,494]},{"id":"l","name":"Lofoten Long Crossing","where":"Norway","line":"Delp to Å, across the Lofoten Islands above the Arctic Circle","hero":"photos/fred0.webp","end":"Å","big":["Delp","Svolvær","Leknes","Nusfjord","Ramberg","Å"],"first":"Your first one starts at Delp, in the north.","x":547,"y":241,"w":2048,"h":1792,"u":0.05702,"stages":[["Delp","Sandsletta",12.328,244],["Sandsletta","Svolvær",12.919,274],["Svolvær","Kleppstad",16.145,315],["Vikjorda","Store Krenggårsvatnet",19.266,431,"bus"],["Store Krenggårsvatnet","Leknes",11.222,197],["Napp","Nusfjord",16.865,326,"bus"],["Nusfjord","Ramberg",16.133,203],["Ramberg","Selfjord",20.759,315],["Selfjord","Kjerkfjorden",8.228,200],["Forsfjorden","Ågvatnet",14.292,391,"boat"],["Ågvatnet","Å",5.939,163]],"up":[742,588,405,1143,133,522,164,649,551,977,87]}];
@@ -180,6 +180,31 @@ async function sendCard(s){
     if(phone&&can)$('cardSave').onclick=()=>{$('cardNote').textContent='Choose Save Image to keep it in your photos.';navigator.share(pack).catch(e=>{if(e?.name!=='AbortError')$('cardNote').innerHTML='Press and hold the picture to save it, or <a '+save+'>download it here</a>.'})};
   }catch{$('cardNote').textContent='The postcard couldn’t be made. Check your connection and try again.'}
 }
+/* ---------- street view ---------- */
+/* Google's own walk-around view in a frame. A page can't tell when Google has no pictures for a spot, so there is always a jump to the nearest place checked to have them (December 2026). */
+const NOSEE={l:['Svolvær','Store Krenggårsvatnet','Napp','Nusfjord','Selfjord','Forsfjorden','Ågvatnet']},
+  ALSO={l:[['Svolvær',25.5,68.2342,14.5665],['Leknes',71.8,68.1475,13.6115],['Napp',71.9,68.1345,13.444],['Nusfjord',88.2,68.035,13.348],['Fredvang',110.6,68.083,13.166],['Reine',139.2,67.9324,13.0888],['Sørvågen',145.3,67.8925,13.029]]};
+const views=()=>[...ST.map(q=>[q.from,q.a]),[ST.at(-1).to,TOTAL]].filter(v=>!NOSEE[S.cur]?.includes(v[0])).map(([n,k])=>{const p=at(k);return[n,k,p.lat,p.lon]}).concat(ALSO[S.cur]||[]).sort((a,b)=>a[1]-b[1]);
+function streetView(){
+  let d=dist(),L=views(),place=null;const el=$('see'),was=document.activeElement;
+  el.innerHTML='<div class="sh"><div><h2 id="seeT"></h2><p class="soft" id="seeS"></p></div><button id="seeX" aria-label="Close Street View">×</button></div><iframe id="seeF" title="Street View" allow="fullscreen; accelerometer; gyroscope" allowfullscreen></iframe><div class="sb"><p id="seeN"></p><button id="seeJ" class="go"></button><div class="row"><button id="seeB">‹ Back a bit</button><button id="seeO">On a bit ›</button></div><select id="seeL" aria-label="Visit a place on this trail"><option value="">Visit a place on this trail</option>'+L.map((v,i)=>'<option value="'+i+'">'+esc(v[0])+'</option>').join('')+'</select><a id="seeG" target="_blank" rel="noopener">Open in Google Maps</a></div>';
+  const go=()=>{
+    const p=place?{lat:place[2],lon:place[3]}:at(d),a=at(d),b=at(Math.min(TOTAL,d+.05)),c=at(Math.max(0,d-.05)),[u,v]=d>=TOTAL-.05?[c,a]:[a,b],turn=(Math.atan2((v.lon-u.lon)*Math.cos(u.lat*rad),v.lat-u.lat)/rad+360)%360,ll=p.lat.toFixed(6)+','+p.lon.toFixed(6);
+    /* replace, not src, so the phone's back button doesn't step through every spot */
+    const f=$('seeF').cloneNode();f.src='https://maps.google.com/maps?layer=c&cbll='+ll+'&cbp=11,'+turn.toFixed(0)+',0,0,0&output=svembed';$('seeF').replaceWith(f);
+    const s=stageAt(d),n=L.reduce((x,y)=>Math.abs(y[1]-d)<Math.abs(x[1]-d)?y:x);
+    $('seeT').textContent=place?place[0]:Math.abs(d-dist())<.01?'Where you are':d-s.a<.05?s.from:km(d-s.a)+' past '+s.from;$('seeS').textContent=place?km(place[1])+' along the trail':km(d)+' along the trail';
+    $('seeN').textContent=place?'Drag to look around. Tap the arrows on the ground to walk.':'Drag to look, tap the arrows to walk. Black screen? Google has no pictures here.';
+    $('seeJ').hidden=!!place;$('seeJ').textContent='Nearest views: '+n[0];$('seeJ').onclick=()=>{place=n;d=n[1];go()};
+    $('seeB').disabled=d<=0;$('seeO').disabled=d>=TOTAL;$('seeL').value=place?L.indexOf(place):'';
+    $('seeG').href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+encodeURIComponent(ll)+'&heading='+turn.toFixed(0);
+  };
+  $('seeB').onclick=()=>{place=null;d=Math.max(0,d-.25);go()};$('seeO').onclick=()=>{place=null;d=Math.min(TOTAL,d+.25);go()};
+  $('seeL').onchange=e=>{const v=L[e.target.value];if(v){place=v;d=v[1];go()}};
+  const shut=()=>{el.hidden=true;el.innerHTML='';document.body.style.overflow='';was?.focus?.()};$('seeX').onclick=shut;el.onkeydown=e=>{if(e.key==='Escape')shut()};
+  el.hidden=false;document.body.style.overflow='hidden';go();$('seeX').focus();
+}
+if(!IN_CLAUDE)$('pano').onclick=e=>{e.preventDefault();streetView()};
 /* ---------- walking ---------- */
 const hasFrom=()=>typeof S.active?.from==='number';
 function start(n){
@@ -374,7 +399,7 @@ function head(){
   $('sub').textContent=d>=TOTAL?fmt(steps())+' steps on this trail.':(s.b-d).toFixed(1)+' km to '+s.to+'.'+(nx?' Next photo stop: '+nx.t+', in '+km(nx.km-d)+'.':'');
   $('gmap').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(ll);
   $('pano').href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+encodeURIComponent(ll);
-  $('coord').textContent='Your exact spot: '+ll.replace(',',', ')+', '+Math.round(p.ele)+' m up. Street View may be missing on forest paths.';
+  $('coord').textContent='Your exact spot: '+ll.replace(',',', ')+', '+Math.round(p.ele)+' m up.';
 }
 function render(was){
   head();const d=dist(),s=stageAt(d);
