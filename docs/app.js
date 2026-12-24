@@ -140,24 +140,32 @@ function party(){
 }
 /* ---------- postcards ---------- */
 let dl=null,cardURL='';
-/* on the website a postcard goes to the phone's share sheet, or downloads where there isn't one */
-if(!IN_CLAUDE)dl={async save({filename,data}){const f=new File([data],filename,{type:data.type});if(navigator.canShare?.({files:[f]})&&matchMedia('(pointer:coarse)').matches){await navigator.share({files:[f]});return}
-  const a=document.createElement('a'),u=URL.createObjectURL(data);a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),9e3)}};
+let us=null;const together=()=>us||(us=fetch('photos/us.webp').then(r=>r.blob()).then(b=>createImageBitmap(b)).catch(()=>us=null));
 async function postcard(s){
   const pic=await createImageBitmap(await(await fetch(s.p)).blob()),c=document.createElement('canvas'),x=c.getContext('2d'),W=1200,H=860,F='Figtree,system-ui,sans-serif';c.width=W;c.height=H;
   x.fillStyle='#fff';x.fillRect(0,0,W,H);const k=Math.max(1140/pic.width,640/pic.height),pw=1140/k,ph=640/k;x.drawImage(pic,(pic.width-pw)/2,(pic.height-ph)/2,pw,ph,30,30,1140,640);
   const g=x.createLinearGradient(0,30,0,260);g.addColorStop(0,'rgba(12,16,50,.72)');g.addColorStop(1,'rgba(12,16,50,0)');x.fillStyle=g;x.fillRect(30,30,1140,230);
-  x.fillStyle='#fff';x.textBaseline='alphabetic';x.font='600 38px '+F;x.fillText('Greetings from',70,96);const nm=s.t;let z=84;do{x.font='800 '+z+'px '+F;z-=4}while(x.measureText(nm).width>1040);x.fillText(nm,68,176);
+  x.fillStyle='#fff';x.textBaseline='alphabetic';x.font='600 38px '+F;x.fillText('Greetings from',70,96);const nm=s.t;let z=84;do{x.font='800 '+z+'px '+F;z-=4}while(x.measureText(nm).width>1040);x.fillText(nm,68,/^[ÅÀÁÈÉÌÒÓÙ]/.test(nm)?194:176);
+  const two=await together();if(two){const h=262,w=h*two.width/two.height;x.drawImage(two,1170-w,670-h,w,h)} // the two of them, sketched into the corner of the picture
   x.fillStyle='#17265e';x.font='800 40px '+F;x.fillText(NAME+' the Walker',190,744);x.font='500 28px '+F;x.fillStyle='#4a4f6e';x.fillText((s.km<.1?'At the start of ':km(s.km)+' along ')+(M.name.startsWith('The ')?'the '+M.name.slice(4):'the '+M.name),190,786);
   x.font='400 19px '+F;x.fillStyle='#6a6f8a';x.fillText('Photo: '+s.by+', '+s.lic+', via Wikimedia Commons',190,824);
   if(SPR[1].naturalWidth)x.drawImage(SPR[1],62,688,110,154);
   return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('blank')),'image/jpeg',.9));
 }
 async function sendCard(s){
-  const el=$('pop');el.innerHTML='<button id="px" class="x" aria-label="Close">×</button><div class="tx"><h2 id="pt1">Your postcard</h2><p id="pcs">Making it now.</p></div>';$('px').onclick=()=>{el.hidden=true};
-  try{const b=await postcard(s);if(cardURL)URL.revokeObjectURL(cardURL);cardURL=URL.createObjectURL(b);
-    el.innerHTML='<button id="px" class="x" aria-label="Close">×</button><div class="tx"><h2 id="pt1">Your postcard</h2><img class="pc" src="'+cardURL+'" alt="Postcard from '+esc(s.t)+'"><p id="pcs">'+(dl?'Save it, then send it to someone who’d like one.':'Press and hold the picture to save or share it.')+'</p>'+(dl?'<button id="ps" class="go">'+(IN_CLAUDE?'Save postcard':'Save or share postcard')+'</button>':'')+'</div>';$('px').onclick=()=>{el.hidden=true};
-    if(dl)$('ps').onclick=async()=>{try{await dl.save({filename:'Postcard from '+s.t.replace(/[^\p{L}\p{N} -]/gu,'')+'.jpg',data:b});$('pcs').textContent='All done.'}catch{$('pcs').textContent='It wasn’t saved. You can also press and hold the picture.'}};
+  const el=$('pop'),shell=b=>{el.innerHTML='<button id="px" class="x" aria-label="Close">×</button><div class="tx"><h2 id="pt1">Your postcard</h2>'+b+'</div>';$('px').onclick=()=>{el.hidden=true}};
+  shell('<p id="pcs">Making it now.</p>');
+  try{
+    const b=await postcard(s),name='postcard-'+s.t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()+'.jpg';
+    if(cardURL)URL.revokeObjectURL(cardURL);cardURL=URL.createObjectURL(b);
+    const pic='<img class="pc" src="'+cardURL+'" alt="Postcard from '+esc(s.t)+'">';
+    if(IN_CLAUDE){shell(pic+'<p id="pcs">Save it, then send it to someone who’d like one.</p>'+(dl?'<button id="ps" class="go">Save postcard</button>':''));if(dl)$('ps').onclick=async()=>{try{await dl.save({filename:name,data:b});$('pcs').textContent='Saved.'}catch{$('pcs').textContent='It wasn’t saved. You can also press and hold the picture.'}};return}
+    /* the file is ready before the tap, because phones only open the share sheet straight from one */
+    const file=new File([b],name,{type:'image/jpeg'}),pack={files:[file]};let can=false;try{can=!!navigator.share&&!!navigator.canShare?.(pack)}catch{}
+    const byHand=t=>{shell(pic+'<p id="pcs">'+t+'</p><a class="btn go" id="pd" download="'+name+'" href="'+cardURL+'">Save picture</a><a class="btn" target="_blank" rel="noopener" href="https://wa.me/">Open WhatsApp</a>')};
+    if(!can){byHand('Save the picture, then add it to a WhatsApp chat. On a phone you can also press and hold it.');return}
+    shell(pic+'<p id="pcs">Tap the button and choose WhatsApp. You can save it to your photos from there too.</p><button id="ps" class="go">Share on WhatsApp</button>');
+    $('ps').onclick=()=>{navigator.share(pack).then(()=>{$('pcs').textContent='Your postcard is on its way.'}).catch(e=>{if(e?.name!=='AbortError')byHand('Sharing didn’t open on this phone. Press and hold the picture to save or share it, or use these buttons.')})};
   }catch{$('pcs').textContent='The postcard couldn’t be made. Check your connection and try again.'}
 }
 /* ---------- walking ---------- */
@@ -243,7 +251,7 @@ function card(){
   el.hidden=false;el.scrollTop=0;el.style.animation='none';void el.offsetWidth;el.style.animation='';
   $('px').onclick=()=>{el.hidden=true};
   $('pn').onclick=()=>{qi++;card()};
-  if($('pk'))$('pk').onclick=()=>sendCard(s);
+  if($('pk')){together();$('pk').onclick=()=>sendCard(s)}
   $('pm').onclick=()=>{$('pop').hidden=true;follow=false;const p=at(s.km);V.k=Math.max(V.k,K0());V.x=WX(p.lon);V.y=WY(p.lat);drawMap();$('map').scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})};
 }
 addEventListener('keydown',e=>{if(e.key==='Escape')$('pop').hidden=true});
