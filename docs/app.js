@@ -2,8 +2,15 @@
 /* the same code runs as its own website or as a Claude artifact */
 const IN_CLAUDE=!!window.claude?.use,APP=IN_CLAUDE?'https://claude.ai/artifact/KHiRY6E6BQwjyYyNudMaaa':location.origin+location.pathname;
 document.querySelectorAll(IN_CLAUDE?'[data-web]':'[data-claude]').forEach(e=>e.remove());
-if(!IN_CLAUDE&&'serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(!IN_CLAUDE&&'serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 if(!IN_CLAUDE)navigator.storage?.persist?.().catch(()=>{});
+/* A home screen app can stay open for days on old code, so look for a newer version whenever it comes to the front. Change VERSION here and in version.json and index.html together. */
+const VERSION=4;
+async function newer(){
+  if(IN_CLAUDE||document.hidden)return;
+  try{const v=(await(await fetch('version.json',{cache:'no-store'})).json()).v;if(v>VERSION&&sessionStorage.getItem('got')!==String(v)&&!S.active&&$('pop').hidden){sessionStorage.setItem('got',v);location.reload()}}catch{}
+}
+document.addEventListener('visibilitychange',newer);
 const WALKS=[{"id":"f","name":"The Way of St Francis","where":"Italy","line":"Florence to Rome, through the hills of Tuscany and Umbria","hero":"photos/24.webp","x":543,"y":372,"w":2048,"h":2816,"u":0.11181,"end":"St Peter’s Square","big":["Florence","Assisi","St Peter's Square","La Verna","Gubbio","Spoleto","Rieti","Sansepolcro"],"first":"Your first one starts at the Basilica of Santa Croce in Florence.","stages":[["Florence","Pontassieve",18.778,231],["Pontassieve","Consuma",17.676,312],["Consuma","Stia",17.533,322],["Stia","Camaldoli",16.768,325],["Camaldoli","Badia Prataglia",8.085,184],["Badia Prataglia","La Verna",17.683,371],["La Verna","Pieve Santo Stefano",14.735,208],["Pieve Santo Stefano","Sansepolcro",35.487,671],["Sansepolcro","Citerna",12.124,117],["Citerna","Città di Castello",20.013,329],["Città di Castello","Pietralunga",29.5,450],["Pietralunga","Gubbio",26.297,388],["Gubbio","Valfabbrica",37.963,626],["Valfabbrica","Assisi",13.479,250],["Assisi","Foligno",19.443,236],["Foligno","Trevi",12.471,153],["Trevi","Poreta",12.149,202],["Poreta","Spoleto",15.681,228],["Spoleto","Ceselli",16.24,359],["Ceselli","Arrone",14.58,208],["Arrone","Piediluco",12.994,179],["Piediluco","Poggio Bustone",21.987,341],["Poggio Bustone","Rieti",17.821,292],["Rieti","Poggio San Lorenzo",21.675,297],["Poggio San Lorenzo","Ponticelli",20.447,340],["Ponticelli","Monterotondo",29.501,387],["Monterotondo","Monte Sacro",17.972,143],["Monte Sacro","St Peter's Square",15.363,184]],"up":[217,1164,429,869,497,1167,280,1470,202,699,870,659,1045,568,313,298,590,631,743,420,415,1162,448,470,535,454,227,133]},{"id":"w","name":"West Highland Way","where":"Scotland","line":"Milngavie to Fort William, past Loch Lomond and Glen Coe","hero":"photos/buach3.webp","end":"Fort William","big":["Milngavie","Fort William","Rowardennan","Tyndrum","Kingshouse","Kinlochleven"],"first":"Your first one starts at the obelisk in Milngavie.","x":494,"y":312,"w":2048,"h":2048,"u":0.0846,"stages":[["Milngavie","Drymen",19.303,201],["Drymen","Rowardennan",23.628,392],["Rowardennan","Inverarnan",22.11,326],["Inverarnan","Tyndrum",19.402,326],["Tyndrum","Inveroran",14.273,162],["Inveroran","Kingshouse",15.596,112],["Kingshouse","Kinlochleven",14.356,240],["Kinlochleven","Fort William",24.654,334]],"up":[144,415,322,391,254,292,334,494]},{"id":"l","name":"Lofoten Long Crossing","where":"Norway","line":"Delp to Å, across the Lofoten Islands above the Arctic Circle","hero":"photos/fred0.webp","end":"Å","big":["Delp","Svolvær","Leknes","Nusfjord","Ramberg","Å"],"first":"Your first one starts at Delp, in the north.","x":547,"y":241,"w":2048,"h":1792,"u":0.05702,"stages":[["Delp","Sandsletta",12.328,244],["Sandsletta","Svolvær",12.919,274],["Svolvær","Kleppstad",16.145,315],["Vikjorda","Store Krenggårsvatnet",19.266,431,"bus"],["Store Krenggårsvatnet","Leknes",11.222,197],["Napp","Nusfjord",16.865,326,"bus"],["Nusfjord","Ramberg",16.133,203],["Ramberg","Selfjord",20.759,315],["Selfjord","Kjerkfjorden",8.228,200],["Forsfjorden","Ågvatnet",14.292,391,"boat"],["Ågvatnet","Å",5.939,163]],"up":[742,588,405,1143,133,522,164,649,551,977,87]}];
 const $=i=>document.getElementById(i),fmt=n=>Math.round(n).toLocaleString('en-IE'),km=n=>n.toFixed(n<100?1:0)+' km';
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -168,7 +175,7 @@ async function sendCard(s){
     const pack={files:[new File([b],name,{type:'image/jpeg'})]};let can=false;try{can=!!navigator.share&&!!navigator.canShare?.(pack)}catch{}
     const save='download="'+name+'" href="'+cardURL+'"';
     shell(pic+'<a class="btn go" id="cardSend" '+(phone?'href="whatsapp://send?text='+q+'"':'target="_blank" rel="noopener" href="'+web+'"')+'>Share on WhatsApp</a>'+(phone&&can?'<button id="cardSave">Save photo</button>':'<a class="btn" id="cardSave" '+save+'>Save photo</a>')
-      +'<p id="cardNote">WhatsApp opens with a link to your postcard. Choose who gets it and press send.'+(phone?' <a target="_blank" rel="noopener" href="'+web+'">Didn’t open? Try this link.</a>':'')+'</p>');
+      +'<p id="cardNote">WhatsApp opens with a link to your postcard. Choose who gets it and press send.'+'</p>'+(phone?'<a class="btn" id="cardWeb" href="'+web+'" target="_blank" rel="noopener">WhatsApp didn’t open? Try this</a>':''));
     /* on a phone the share menu is the only way a web page can put a picture in the photo library */
     if(phone&&can)$('cardSave').onclick=()=>{$('cardNote').textContent='Choose Save Image to keep it in your photos.';navigator.share(pack).catch(e=>{if(e?.name!=='AbortError')$('cardNote').innerHTML='Press and hold the picture to save it, or <a '+save+'>download it here</a>.'})};
   }catch{$('cardNote').textContent='The postcard couldn’t be made. Check your connection and try again.'}
@@ -439,6 +446,6 @@ async function boot(){
   clearTimeout(slowT);ready=true;let asked=0;try{asked=sessionStorage.getItem('ask');sessionStorage.removeItem('ask')}catch{}
   if(S.active&&!/^#steps-/.test(location.hash)){await openWalk(S.active.r||'f');if(live()<1&&asked&&!S.active.end)say('Your walk has started. Tap “Count my steps” to begin counting.')}else show('home');fromHash();
 }
-show('home');boot();
+show('home');boot().then(newer);if(!IN_CLAUDE)$('store').insertAdjacentHTML('afterend','<p>Version '+VERSION+'</p>');
 
 }
