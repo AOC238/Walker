@@ -1,7 +1,7 @@
 {
   "name": "Catriona the Walker",
   "short_name": "Walker",
-  "description": "Walk three real trails with your own steps.",
+  "description": "Walk real routes with your own steps.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

@@ -2,13 +2,16 @@
 
 **Open the app:** <https://aoc238.github.io/Walker/>
 
-A walking app for your phone. Your steps carry you along three real trails:
+A walking app for your phone. Your steps carry you along four real routes:
 
 | Trail | Where | Distance |
 |---|---|---|
 | The Way of St Francis | Florence to Rome, Italy | 534 km |
 | West Highland Way | Milngavie to Fort William, Scotland | 153 km |
 | Lofoten Long Crossing | Delp to Å, Norway | 154 km |
+| The Orient Express | Paris to Istanbul | 152 km |
+
+On the Orient Express, each kilometre you walk counts for about 19 on the train.
 
 It has a map you can drag and pinch, a walk clock, photo stops, facts, passport stamps, badges and postcards.
 

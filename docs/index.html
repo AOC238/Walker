@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Catriona the Walker</title>
-<meta name="claude:search" content="Catriona's walking app. Her steps carry a little walker along three real trails: the Way of St Francis in Italy, the West Highland Way in Scotland and the Lofoten Long Crossing in Norway. It has an illustrated home scene that follows the time of day, a terrain map to drag and pinch, a walk clock, photo stops, facts, passport stamps, badges, weekly steps and postcards. Also a virtual walk, virtual hike or step challenge.">
+<meta name="claude:search" content="Catriona's walking app. Her steps carry a little walker along four real routes: the Way of St Francis in Italy, the West Highland Way in Scotland, the Lofoten Long Crossing in Norway and the old Orient Express line from Paris to Istanbul. It has an illustrated home scene that follows the time of day, a terrain map to drag and pinch, a walk clock, photo stops, facts, passport stamps, badges, weekly steps and postcards. Also a virtual walk, virtual hike or step challenge.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Walk three real trails with your own steps: the Way of St Francis, the West Highland Way and the Lofoten Long Crossing.">
+<meta name="description" content="Walk real routes with your own steps: the Way of St Francis, the West Highland Way, the Lofoten Long Crossing and the Orient Express.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Walker"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1f3fae">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
@@ -12,6 +12,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 body[data-w=w]{--bg:light-dark(#ddd0e3,#1f1528);--panel:light-dark(#fff,#2e2139);--ink:light-dark(#2b1738,#f1e6f6);--soft:light-dark(#664c75,#c3aad0);--rule:light-dark(#c9b6d3,#544161)}
 body[data-w=l]{--bg:light-dark(#c4e0e4,#08222a);--panel:light-dark(#fff,#10323c);--ink:light-dark(#0c2d38,#e2f3f6);--soft:light-dark(#37616d,#9cc3cc);--rule:light-dark(#a5ccd3,#2c5561)}
+body[data-w=o]{--bg:light-dark(#f0d58c,#0b1838);--panel:light-dark(#fff,#16274f);--ink:light-dark(#1a2350,#f6ecd0);--soft:light-dark(#5a5330,#cfc197);--rule:light-dark(#d9bb6a,#3a4c7c)}
 body[data-w=home]{--bg:light-dark(#e4ebfb,#0c1230);--panel:light-dark(#fff,#18204a);--ink:light-dark(#17265e,#e9edff);--soft:light-dark(#4d5880,#aab5e2);--rule:light-dark(#c7d2f0,#36407a)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
@@ -52,7 +53,7 @@ label{display:block;font-weight:600;margin-bottom:4px}.soft{color:var(--soft)}[h
 <style>#help ol{padding-left:22px;margin:0}#help li{padding:6px 0}#help code{background:var(--bg);padding:2px 6px;border-radius:5px;overflow-wrap:anywhere}#help .card>*{max-width:44em}</style>
 <section id="help" hidden><div class="in page"><div><button class="text" id="hback">‹ Back</button><h1>How your steps are counted</h1></div><section class="card">
 <p style="margin-top:8px;max-width:44em"><b>With this phone’s motion sensor.</b> Tap Start walk and allow motion. <span data-claude>Open this page in Safari or Chrome, not inside the Claude app. </span>Keep the screen on. Counting pauses when the phone locks.</p>
-<p style="margin-top:8px;max-width:44em"><b>With Apple Health.</b> Web pages can’t ask for Health access, so an iPhone Shortcut reads your steps and sends them here. It works with the phone locked in your pocket, because Health keeps counting. You build it once, in about five minutes. One tap starts a walk and the next tap stops it. The same Shortcut works for all three walks: it uses the one you opened last.</p>
+<p style="margin-top:8px;max-width:44em"><b>With Apple Health.</b> Web pages can’t ask for Health access, so an iPhone Shortcut reads your steps and sends them here. It works with the phone locked in your pocket, because Health keeps counting. You build it once, in about five minutes. One tap starts a walk and the next tap stops it. The same Shortcut works for every walk: it uses the one you opened last.</p>
 <ol>
 <li>Open the Shortcuts app and tap + to make a new shortcut. Name it “My walk”.</li>
 <li>Add <b>Find Health Samples</b>. Set Type to <b>Steps</b> and Start Date to <b>is today</b>. Set Group by to <b>Day</b>.</li>
@@ -126,5 +127,5 @@ footer{padding-block:22px 30px;font-size:15px}footer summary{cursor:pointer;min-
 @media(min-width:860px){#see .sb{grid-template-columns:1fr 1fr;align-items:center;max-width:1120px;margin:auto;width:100%}}</style>
 <div id="see" role="dialog" aria-modal="true" aria-labelledby="seeT" hidden></div>
 <div id="pop" role="dialog" aria-labelledby="pt1" hidden></div><canvas id="fx" hidden></canvas>
-<footer class="in soft"><p id="store"></p><p>Distances use 75 cm for each step.</p><details><summary>Maps, facts and photos</summary><p>Trails and places © <a href="https://www.openstreetmap.org/copyright" style="color:inherit">OpenStreetMap contributors</a>, via Waymarked Trails. Coasts, rivers and lakes from GSHHG and Natural Earth. Terrain from <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" style="color:inherit">Terrain Tiles</a> (Mapzen, SRTM, EU-DEM and others). Facts drawn from Wikipedia. Photos from Wikimedia Commons, cropped, with credits on each card. For following from home, not for navigating the trail.</p></details></footer>
-<script src="app.js?v=5"></script></body></html>
+<footer class="in soft"><p id="store"></p><p>Distances use 75 cm for each step.</p><details><summary>Maps, facts and photos</summary><p>The Orient Express line, borders and heights: Natural Earth and Copernicus DEM, via Open-Meteo. It’s our own version of the journey, not connected with any railway or challenge company. Trails and places © <a href="https://www.openstreetmap.org/copyright" style="color:inherit">OpenStreetMap contributors</a>, via Waymarked Trails. Coasts, rivers and lakes from GSHHG and Natural Earth. Terrain from <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" style="color:inherit">Terrain Tiles</a> (Mapzen, SRTM, EU-DEM and others). Facts drawn from Wikipedia. Photos from Wikimedia Commons, cropped, with credits on each card. For following from home, not for navigating the trail.</p></details></footer>
+<script src="app.js?v=6"></script></body></html>

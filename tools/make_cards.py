@@ -12,14 +12,14 @@ b64=lambda f:base64.b64encode(open(os.path.join(sys.argv[1],f),'rb').read()).dec
 R={'latin':'U+0000-00FF,U+2000-206F','latin-ext':'U+0100-02BA,U+1E00-1E9F'}
 css=''.join('@font-face{font-family:Figtree;font-weight:%d;src:url(data:font/woff2;base64,%s);unicode-range:%s}'%(w,b64(f'figtree-{k}-{w}-normal.woff2'),r) for k,r in R.items() for w in(400,500,600,800))
 JS="""async()=>{for(const w of[400,500,600,800])await document.fonts.load(w+' 40px Figtree','Añő');const {SP,M,postcard,together,slug,km}=window.WALKER();await together();const out=[];
-for(const s of SP.filter(s=>s.p)){const b=new Uint8Array(await(await postcard(s)).arrayBuffer());let t='';for(const x of b)t+=String.fromCharCode(x);out.push([slug(s),s.t,(s.km<.1?'At the start of ':km(s.km)+' along ')+'the '+M.name.replace(/^The /,''),btoa(t)])}return out}"""
+for(const s of SP.filter(s=>s.p)){const b=new Uint8Array(await(await postcard(s)).arrayBuffer());let t='';for(const x of b)t+=String.fromCharCode(x);out.push([slug(s),s.t,(s.km<.1?'At the start of ':(M.real?Math.round(s.km*M.real).toLocaleString('en-IE')+' km':km(s.km))+' along ')+'the '+M.name.replace(/^The /,''),btoa(t)])}return out}"""
 seen=set()
 with sync_playwright() as p:
     g=p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome')).new_context(service_workers='block',locale='en-IE').new_page()
     g.route('**/fonts.g*/**',lambda r:r.abort())
     app=open(os.path.join(ROOT,'app.js')).read().rstrip();assert app.endswith('}')  # reach the drawing code, which is private to app.js
     g.route('**/app.js*',lambda r:r.fulfill(content_type='text/javascript',body=app[:-1]+';window.WALKER=()=>({SP,M,postcard,together,slug,km})}'))
-    for w in 'fwl':
+    for w in 'fwlo':
         g.goto(f'http://127.0.0.1:{srv.server_port}/');g.add_style_tag(content=css);g.wait_for_timeout(800);g.click(f'button[data-w={w}]');g.wait_for_timeout(800)
         for n,t,sub,d in g.evaluate(JS):
             assert n not in seen,n
