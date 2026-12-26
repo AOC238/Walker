@@ -2,7 +2,7 @@
 
 **Open the app:** <https://aoc238.github.io/Walker/>
 
-A walking app for your phone. Your steps carry you along four real routes:
+A walking app for your phone. Your steps carry you along five real routes:
 
 | Trail | Where | Distance |
 |---|---|---|
@@ -10,6 +10,7 @@ A walking app for your phone. Your steps carry you along four real routes:
 | West Highland Way | Milngavie to Fort William, Scotland | 153 km |
 | Lofoten Long Crossing | Delp to Å, Norway | 154 km |
 | The Orient Express | Paris to Istanbul | 152 km |
+| Beara-Breifne Way | Dursey to Blacklion, Ireland | 705 km |
 
 On the Orient Express, each kilometre you walk counts for about 19 on the train.
 

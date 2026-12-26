@@ -19,7 +19,7 @@ with sync_playwright() as p:
     g.route('**/fonts.g*/**',lambda r:r.abort())
     app=open(os.path.join(ROOT,'app.js')).read().rstrip();assert app.endswith('}')  # reach the drawing code, which is private to app.js
     g.route('**/app.js*',lambda r:r.fulfill(content_type='text/javascript',body=app[:-1]+';window.WALKER=()=>({SP,M,postcard,together,slug,km})}'))
-    for w in 'fwlo':
+    for w in 'fwlob':
         g.goto(f'http://127.0.0.1:{srv.server_port}/');g.add_style_tag(content=css);g.wait_for_timeout(800);g.click(f'button[data-w={w}]');g.wait_for_timeout(800)
         for n,t,sub,d in g.evaluate(JS):
             assert n not in seen,n
