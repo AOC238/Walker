@@ -1,0 +1,4 @@
+<!doctype html><meta name=robots content=noindex><title>t</title><style>body{margin:0;overflow:hidden;background:#000}img{position:absolute;width:256px;height:256px}</style><script>
+const q=new URLSearchParams(location.search),X=482.5,Y=327.5+q.get('s')*3.625;let n=0,k=0;
+for(let x=482;x<490;x++)for(let y=Math.floor(Y);y<Y+3.7;y++){const i=new Image();n++;i.onload=()=>{if(++k==n)document.title='done'};i.src='https://s3.amazonaws.com/elevation-tiles-prod/terrarium/10/'+x+'/'+y+'.png';i.style.left=(x-X)*256+'px';i.style.top=(y-Y)*256+'px';document.documentElement.append(i)}
+</script>
